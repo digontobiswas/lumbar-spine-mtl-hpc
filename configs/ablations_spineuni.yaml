@@ -1,0 +1,22 @@
+# SpineUni ablations. Each entry runs the FULL stage pipeline + the same evaluation:
+#   python3 tools/run_uni.py --ablation <name>          (name = run name; the full model is plain `--name uni`)
+# keys: flags (seg_only | joint_scratch), set (all stages), set_stage ("uniK:key=value", one stage only).
+# Defaults of every switch = full SpineUni (see configs/uni_base.yaml).
+uni_segonly:      {flags: [seg_only]}                                  # 1 single-task control, same recipe
+uni_notext:       {set: [text.encoder=learned]}                        # 2 no T5 prompts
+uni_nodet:        {set: [loss.use_det=false]}                          # 3 no box losses, class CE for discs only
+uni_noreport:     {set: [model.use_report=false]}                      # 4 skip S4 and the report part of S6
+uni_nocls:        {set: [model.use_cls=false]}                         # 5 skip S3; report on query embeddings only
+uni_softmask:     {set: [former.detach_mask=false]}                    # 6 masked attention without detaching
+uni_auxgrad0:     {set: [model.aux_grad_scale=0.0]}                    # 7 former fully detached from the backbone
+uni_auxgrad1:     {set: [model.aux_grad_scale=1.0]}                    # 8 no gradient scaling
+uni_ctx1:         {set: [data.context=1]}                              # 9 3 slices instead of 5
+uni_notta:        {set: [eval.tta=false]}                              # 10 no test-time mirroring
+uni_oldrecipe:                                                         # 11 previous recipe for S1/S5 (+ old augmentation)
+  set: [data.aug.blur_p=0, data.aug.brightness_p=0, data.aug.contrast_p=0, data.aug.lowres_p=0, data.aug.flip_p=0]
+  set_stage: [uni1:train.optim=adamw, uni1:train.lr=0.0001, uni1:train.schedule=cosine, uni1:train.epochs=100,
+              uni1:train.warmup_epochs=5, uni1:train.grad_clip=1.0, uni1:train.patience=25,
+              uni5:train.schedule=cosine, uni5:train.warmup_epochs=5, uni5:train.grad_clip=1.0]
+uni_jointscratch: {flags: [joint_scratch]}                             # 12 one joint stage from scratch
+uni_uncertainty:  {set: [loss.weighting=uncertainty]}                  # 13 learned task weights instead of fixed lambdas
+uni_noquerymask:  {set: [model.query_mask=false, loss.use_mask=false, model.fusion=none]}   # 14 no query mask head

@@ -1,0 +1,6 @@
+_base_: base.yaml
+experiment: stage2_clinical
+model: {clinical: true, refine: false}
+loss: {weighting: fixed}
+train: {stage: 2, epochs: 40, patience: 10, lr: 0.0003, soft_pool: false, monitor: clinical_score}
+data: {batch_size: 4}

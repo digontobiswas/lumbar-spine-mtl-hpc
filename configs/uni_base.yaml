@@ -1,0 +1,69 @@
+# SpineUni defaults (SPEC_SPINEUNI.md). Stage configs override this; ablations via --set.
+_base_: base.yaml
+experiment: uni_base
+
+data:
+  context: 2                 # 5 slices -> 10 input channels
+  max_objects: 24
+  empty_ratio: 0.25          # disc-free slices kept (disc slices are additionally oversampled x2 when sampling)
+  batch_size: 4
+  aug:
+    blur_p: 0.2
+    blur_sigma: [0.5, 1.0]
+    brightness_p: 0.15
+    brightness: [0.75, 1.25]
+    contrast_p: 0.15
+    contrast: [0.75, 1.25]
+    lowres_p: 0.25
+    flip_p: 0.5
+
+model:
+  name: spineuni
+  use_former: true           # false = dense-only (S1 / single-task control)
+  use_cls: true              # grading heads + their losses (ablation: uni_nocls)
+  use_report: true           # report decoder + loss (ablation: uni_noreport)
+  query_mask: true           # query mask head (ablation: uni_noquerymask)
+  dim: 256
+  num_queries: 32
+  aux_grad_scale: 0.1
+  fusion: none               # none | max | avg (evaluator chooses on validation)
+
+text: {encoder: t5, cache_dir: data/hf_cache, model: t5-small, n_learned_tokens: 4, max_tokens: 16}
+former: {layers: 6, heads: 8, ffn: 1024, detach_mask: true}
+report: {layers: 3, heads: 8, max_len: 256}
+eval: {tta: true, batch_size: 4, sequence: t2, tag: null, efficiency_size: 512, efficiency_runs: 20}
+
+loss:
+  weighting: fixed           # fixed lambdas | uncertainty (ablation)
+  lambda_det: 1.0
+  lambda_cls: 0.5
+  lambda_rep: 0.2
+  use_det: true              # ablation uni_nodet
+  use_mask: true
+  no_object_weight: 0.1
+  w_cls: 2.0
+  w_l1: 5.0
+  w_giou: 2.0
+  w_bce: 5.0
+  w_dice: 5.0
+
+train:
+  stage: 1
+  epochs: 300
+  patience: 50
+  iters_per_epoch: 250
+  val_every: 5
+  schedule: poly             # poly | cosine
+  optim: sgd                 # optimiser of the main parameter group: sgd | adamw
+  lr: 0.01
+  momentum: 0.99
+  sgd_weight_decay: 3.0e-5
+  weight_decay: 1.0e-4       # adamw
+  backbone_lr: 0.001         # S5 backbone (SGD)
+  grad_clip: 12.0
+  warmup_epochs: 0
+  deterministic: false
+  monitor: val_dice
+
+aggregate: {aug_passes: 2, epochs: 150, lr: 0.001, patience: 25}
+report_train: {epochs: 30, lr: 0.0003, batch: 16}

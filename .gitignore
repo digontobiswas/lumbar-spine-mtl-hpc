@@ -1,0 +1,14 @@
+# data, results and environments never go into git
+data/
+runs/
+logs/
+wheels/
+venv/
+*.npy
+*.pt
+*.mha
+*.zip
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/

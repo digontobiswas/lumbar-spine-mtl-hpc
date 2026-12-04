@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below (placeholder - fill in before release)."
+title: "SpineUni / SpineMTNet: multi-task lumbar spine MRI analysis"
+authors:
+  - family-names: "<FAMILY NAME - PLACEHOLDER>"
+    given-names: "<GIVEN NAME - PLACEHOLDER>"
+version: "0.1.0"
+date-released: "2026-01-01"
+license: MIT
+repository-code: "https://github.com/<user>/<repo>"

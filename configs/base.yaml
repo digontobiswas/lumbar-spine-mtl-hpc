@@ -1,0 +1,94 @@
+experiment: base
+output_dir: runs
+seed: 42
+device: auto
+
+splits:
+  n_val: 27
+
+data:
+  root: data/processed
+  splits_json: data/splits.json
+  split: official
+  seg_target: ivd
+  canvas: 512
+  channels: [t2, t1]
+  context: 1
+  modality_dropout: 0.3
+  empty_ratio: 0.05
+  max_discs: 10
+  n_levels: 7
+  batch_size: 4
+  num_workers: 4
+  aug:
+    rot_deg: 15
+    scale: [0.85, 1.2]
+    shift: 0.08
+    gamma: [0.7, 1.5]
+    noise_std: 0.03
+
+model:
+  widths: [32, 64, 128, 256, 320, 320]
+  blocks: [1, 2, 3, 4, 4, 4]
+  saa_stages: [4, 5]
+  saa_heads: 4
+  dropout: 0.1
+  deep_supervision: true
+  boundary_head: true
+  clinical: true
+  refine: true
+  dtf_zero: false
+  core_dilate: 2
+  ring_px: 12
+  disc:
+    dim: 256
+    depth: 2
+    heads: 4
+    scales: [d1, d2, d3, b]
+    use_ring: true
+    relational: true
+
+loss:
+  dice_w: 1.0
+  ce_w: 1.0
+  boundary_w0: 5.0
+  boundary_sigma: 6.0
+  boundary_head_w: 0.5
+  coarse_w: 0.5
+  ds_weights: [0.5, 0.25, 0.125]
+  weighting: uncertainty
+  s_max: 2.0
+  fixed_weights:
+    seg: 1.0
+    pathology: 0.5
+    pfirrmann: 0.5
+    level: 0.2
+  level_label_smoothing: 0.05
+
+train:
+  stage: 1
+  epochs: 100
+  lr: 0.0001
+  weight_decay: 0.0001
+  backbone_lr_mult: 0.1
+  warmup_epochs: 5
+  min_lr_ratio: 0.01
+  amp: true
+  grad_clip: 1.0
+  init_from: null
+  clinical_rampup_epochs: 10
+  refine_pred_p: 0.5
+  soft_pool: true
+  monitor: val_dice
+  patience: 25
+
+aggregate:
+  aug_passes: 2
+  epochs: 150
+  lr: 0.001
+  weight_decay: 0.01
+  batch_bags: 64
+  slice_drop: 0.3
+  hidden: 128
+  dropout: 0.2
+  patience: 25

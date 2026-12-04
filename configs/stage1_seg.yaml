@@ -1,0 +1,6 @@
+_base_: base.yaml
+experiment: stage1_seg
+model: {clinical: false, refine: false}
+loss: {weighting: fixed}
+train: {stage: 1, epochs: 100, patience: 25, lr: 0.0001, monitor: val_dice}
+data: {batch_size: 4}

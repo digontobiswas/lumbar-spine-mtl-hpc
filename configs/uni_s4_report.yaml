@@ -1,0 +1,4 @@
+_base_: uni_base.yaml
+experiment: uni_s4_report
+train: {stage: 4, epochs: 30, patience: 30, monitor: report_acc}
+report_train: {epochs: 30, lr: 0.0003}

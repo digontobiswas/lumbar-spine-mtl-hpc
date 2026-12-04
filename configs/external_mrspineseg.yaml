@@ -1,0 +1,24 @@
+# External-validation label mapping: external label value -> SPIDER-style label (discs 200+k, vertebrae 1..99).
+# Intended dataset: MRSpineSeg (user downloads it separately). VERIFY the label values against the dataset README
+# before use; the mapping below is the commonly documented one (vertebrae 1-10, intervertebral discs 11-19).
+# Unlisted external values are mapped to background.
+labels:
+  1: 1
+  2: 2
+  3: 3
+  4: 4
+  5: 5
+  6: 6
+  7: 7
+  8: 8
+  9: 9
+  10: 10
+  11: 201      # disc k = value - 10 (bottom-up positional index; used only for per-disc instance metrics)
+  12: 202
+  13: 203
+  14: 204
+  15: 205
+  16: 206
+  17: 207
+  18: 208
+  19: 209

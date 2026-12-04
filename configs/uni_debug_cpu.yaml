@@ -1,0 +1,15 @@
+# Tiny CPU overlay (applied AFTER a stage config via --extra_config); used by tests/test_spineuni.py.
+data: {canvas: 128, batch_size: 2, num_workers: 0}
+model:
+  widths: [8, 16, 16, 32, 32, 32]
+  blocks: [1, 1, 1, 1, 1, 1]
+  dim: 32
+  num_queries: 16
+text: {encoder: learned}
+former: {layers: 2, heads: 4, ffn: 64}
+report: {layers: 1, heads: 4, max_len: 256}
+train: {epochs: 1, iters_per_epoch: 4, val_every: 1, amp: false, warmup_epochs: 0, patience: 5}
+aggregate: {epochs: 2}
+report_train: {epochs: 2, batch: 8}
+splits: {n_val: 1}
+eval: {efficiency_size: 64, efficiency_runs: 2, batch_size: 4}

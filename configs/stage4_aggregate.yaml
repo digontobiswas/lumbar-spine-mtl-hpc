@@ -1,0 +1,5 @@
+_base_: base.yaml
+experiment: stage4_aggregate
+model: {clinical: true, refine: true}
+train: {stage: 4, monitor: clinical_score, soft_pool: true}
+aggregate: {epochs: 150, patience: 25, lr: 0.001}

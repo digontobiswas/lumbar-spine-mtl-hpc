@@ -1,0 +1,6 @@
+_base_: base.yaml
+experiment: stage3_joint
+model: {clinical: true, refine: true}
+loss: {weighting: uncertainty}
+train: {stage: 3, epochs: 60, patience: 20, lr: 0.0001, soft_pool: true, monitor: composite}
+data: {batch_size: 3}

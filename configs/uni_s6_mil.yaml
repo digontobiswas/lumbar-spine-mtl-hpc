@@ -1,0 +1,3 @@
+_base_: uni_base.yaml
+experiment: uni_s6_mil
+train: {stage: 6, monitor: clinical_score}

@@ -1,0 +1,12 @@
+# torch is installed separately on the cluster (match the CUDA module), e.g. pip install torch
+numpy
+scipy
+SimpleITK
+pandas
+scikit-learn
+pyyaml
+tqdm
+# optional: matplotlib (QC pngs)
+transformers>=4.40      # only for the T5 text path (tools/fetch_text_model.py; learned fallback otherwise)
+sentencepiece
+matplotlib               # tools/make_figures.py (optional)

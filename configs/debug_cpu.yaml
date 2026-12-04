@@ -1,0 +1,12 @@
+# Tiny CPU configuration, applied AFTER a stage config (--extra_config) by the smoke test.
+data:
+  canvas: 128
+  batch_size: 2
+  num_workers: 0
+model:
+  widths: [8, 16, 16, 32, 32, 32]
+  blocks: [1, 1, 1, 1, 1, 1]
+  disc: {dim: 32, heads: 4}
+train: {epochs: 1, amp: false, warmup_epochs: 1, patience: 5}
+aggregate: {epochs: 2}
+splits: {n_val: 1}

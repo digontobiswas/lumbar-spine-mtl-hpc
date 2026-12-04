@@ -1,0 +1,5 @@
+# Dense-only baselines, same 2.5D input, losses and nnU-Net-style recipe as `uni_segonly`:
+#   python3 tools/run_uni.py --ablation base_unet        (S1 + evaluation; flags: seg_only)
+base_unet:   {flags: [seg_only], set: [model.name=unet, model.use_former=false]}
+base_attunet: {flags: [seg_only], set: [model.name=attunet, model.use_former=false]}
+base_unetpp: {flags: [seg_only], set: [model.name=unetpp, model.use_former=false]}

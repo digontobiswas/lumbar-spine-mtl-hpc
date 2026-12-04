@@ -1,0 +1,4 @@
+_base_: uni_base.yaml
+experiment: uni_s1_seg
+model: {use_former: false}
+train: {stage: 1, epochs: 300, patience: 50, optim: sgd, lr: 0.01, schedule: poly, monitor: val_dice}
