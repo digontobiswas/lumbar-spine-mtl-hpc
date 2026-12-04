@@ -6,9 +6,12 @@
 # Layout assumed: $SCRATCH/lumbar/{code,venv,logs}; data under $SCRATCH/lumbar/code/data/{raw,processed}.
 set -euo pipefail
 
-# EDIT: fill in the module names from `module avail` (python3 / cuda / cudnn ...), then uncomment.
-# module load python/3.9
-# module load cuda/12.1
+# PARAM Shakti modules (custom 3.10.13 build has working SSL; torch wheels bundle the CUDA 12.1 runtime)
+set +u
+type module >/dev/null 2>&1 || source /etc/profile.d/lmod.sh 2>/dev/null || source /etc/profile 2>/dev/null || true
+module load custom/python/3.10.13-custom
+module load compiler/cuda/12.4
+set -u
 
 set +u   # some venv activate scripts reference unset variables
 source "$SCRATCH/lumbar/venv/bin/activate"

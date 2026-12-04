@@ -1,4 +1,5 @@
 # torch is installed separately on the cluster (match the CUDA module), e.g. pip install torch
+# Install with: pip install --only-binary=:all: -r requirements.txt  (cluster gcc 4.8 cannot build sdists)
 numpy
 scipy
 SimpleITK
