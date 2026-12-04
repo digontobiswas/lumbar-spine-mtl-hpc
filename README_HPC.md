@@ -127,7 +127,7 @@ Install PyTorch for the cluster's CUDA version. Check it with `nvidia-smi` on a 
 
 ```bash
 pip install torch --index-url https://download.pytorch.org/whl/cu121   # EDIT cu118 / cu121 to match
-pip install -r code/requirements.txt
+pip install --only-binary=:all: -r code/requirements.txt   # CentOS 7 / gcc 4.8: never build from source
 python3 -c "import torch, SimpleITK, scipy, sklearn; print(torch.__version__)"
 ```
 

@@ -5,13 +5,13 @@
 #   sbatch --export=ALL,NAME=anatomy,EXTRA="data.seg_target=anatomy" code/slurm/10_experiment.sbatch
 #   sbatch --export=ALL,NAME=baseline_seg_only,BASELINE=1 code/slurm/10_experiment.sbatch   # single-task control
 #SBATCH --job-name=lumbar-exp
-#SBATCH --partition=gpu          # EDIT: GPU partition name
+#SBATCH --partition=gpu
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --gres=gpu:1             # EDIT: gres syntax of your cluster
+#SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=48G
-#SBATCH --time=48:00:00          # EDIT: respect the partition time limit (resubmit to continue)
+#SBATCH --time=3-00:00:00          # gpu partition limit is 3 days; resubmit to continue
 #SBATCH --output=logs/%x-%j.out
 #SBATCH --error=logs/%x-%j.err
 

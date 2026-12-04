@@ -6,10 +6,10 @@
 # Layout assumed: $SCRATCH/lumbar/{code,venv,logs}; data under $SCRATCH/lumbar/code/data/{raw,processed}.
 set -euo pipefail
 
-# PARAM Shakti modules (custom 3.10.13 build has working SSL; torch wheels bundle the CUDA 12.1 runtime)
+# PARAM Shakti modules: same as when the venv was created (venv base = drift_env base Python); torch bundles CUDA 12.1
 set +u
 type module >/dev/null 2>&1 || source /etc/profile.d/lmod.sh 2>/dev/null || source /etc/profile 2>/dev/null || true
-module load custom/python/3.10.13-custom
+module load apps/python/3.10.13/modulefile
 module load compiler/cuda/12.4
 set -u
 
