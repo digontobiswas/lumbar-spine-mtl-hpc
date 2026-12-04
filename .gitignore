@@ -1,9 +1,9 @@
 # data, results and environments never go into git
-data/
-runs/
-logs/
-wheels/
-venv/
+/data/
+/runs/
+/logs/
+/wheels/
+/venv/
 *.npy
 *.pt
 *.mha
