@@ -6,13 +6,13 @@
 #   sbatch --export=ALL,NAME=uni_notext,EXTRA="text.encoder=learned" code/slurm/20_spineuni.sbatch
 # Optional env: ABLATION=<entry of configs/ablations_spineuni.yaml | baselines_seg.yaml>, JOINT=1, SEED=<int>, SPLIT=<foldK>.
 #SBATCH --job-name=lumbar-uni
-#SBATCH --partition=gpu          # EDIT: GPU partition name
+#SBATCH --partition=gpu
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --gres=gpu:1             # EDIT: gres syntax of your cluster
+#SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
-#SBATCH --time=48:00:00          # EDIT: respect the partition time limit (resubmit to continue)
+#SBATCH --time=3-00:00:00          # gpu partition limit is 3 days; resubmit to continue
 #SBATCH --output=logs/%x-%j.out
 #SBATCH --error=logs/%x-%j.err
 

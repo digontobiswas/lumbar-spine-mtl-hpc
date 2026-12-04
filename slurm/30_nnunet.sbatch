@@ -4,13 +4,13 @@
 #   export NNUNET_VENV=$SCRATCH/lumbar/venv_nnunet ; export nnUNet_raw=... nnUNet_preprocessed=... nnUNet_results=...
 # Submit from $SCRATCH/lumbar:  sbatch code/slurm/30_nnunet.sbatch
 #SBATCH --job-name=lumbar-nnunet
-#SBATCH --partition=gpu          # EDIT: GPU partition name
+#SBATCH --partition=gpu
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --gres=gpu:1             # EDIT
+#SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
-#SBATCH --time=48:00:00          # EDIT
+#SBATCH --time=3-00:00:00          # gpu partition limit is 3 days; resubmit to continue
 #SBATCH --output=logs/%x-%j.out
 #SBATCH --error=logs/%x-%j.err
 set -euo pipefail
