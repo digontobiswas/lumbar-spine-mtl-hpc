@@ -3,7 +3,7 @@
 # Submit from $SCRATCH/lumbar (so that the relative logs/ path below exists):
 #   cd $SCRATCH/lumbar && mkdir -p logs && sbatch code/slurm/01_preprocess.sbatch
 #SBATCH --job-name=lumbar-prep
-#SBATCH --partition=medium
+#SBATCH --partition=shared         # Shakti: medium enforces a minimum CPU count (QOSMinCpuNotSatisfied)
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=16

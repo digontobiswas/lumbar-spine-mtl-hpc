@@ -6,6 +6,23 @@ the full SpineMTNet and the `anatomy` ablation, both trained and evaluated with 
 Throughout, `$SCRATCH` is your scratch directory. Run every command on the **login node** unless it says `sbatch`.
 Remember the cluster rules: use `python3`, not `python`; submit jobs from `$SCRATCH`; compute nodes have no internet.
 
+## 0. PARAM Shakti rules this setup follows
+
+From the official guidelines (hpc.iitkgp.ac.in: User Guidelines, Best Practices, Job Scheduling):
+
+| Where | What goes there | Quota / retention |
+|---|---|---|
+| `/home/$USER` | applications and environments: `~/venvs/lumbar` (Python venv, **no conda**) | 40 GB soft / 50 GB hard, kept, backed up |
+| `/scratch/$USER/lumbar` | code, SPIDER data, preprocessed volumes, runs, logs | 2 TB soft, **purged after ~30-60 days**, not backed up |
+| your PC | backup of final checkpoints, eval JSON/CSV, figures | |
+
+- Submit every job from `/scratch/$USER` (`cd $SCRATCH/lumbar` before `sbatch`).
+- Login nodes are only for editing, file transfer, `pip install`, short checks and `sbatch`. Never train, preprocess or run the test suite there.
+- Partitions: `shared` (1-36 cores, 3 days) for preprocessing; `gpu` (`--gres=gpu:1`, 3 days) for training; `medium` gives whole 40-core nodes only.
+- No spaces in file or directory names on the cluster.
+- After each finished experiment, copy `runs/<exp>/eval_*` and `best.pt` to `~/results/lumbar/` and download them to your PC.
+- Check usage with `myquota` (or `lfs quota -hu $USER /home` and `lfs quota -hu $USER /scratch`).
+
 ---
 
 ## 1. Create the folder structure
@@ -118,8 +135,9 @@ scp images.zip masks.zip overview.csv radiological_gradings.csv <user>@<login-no
 cd $SCRATCH/lumbar
 module avail python 2>&1 | head -30       # pick a Python 3.9+ module whose pip has SSL
 module load <python-module>                # EDIT
-python3 -m venv venv
-source venv/bin/activate
+mkdir -p $HOME/venvs
+python3 -m venv $HOME/venvs/lumbar
+source $HOME/venvs/lumbar/bin/activate
 python3 -m pip install --upgrade pip
 ```
 
