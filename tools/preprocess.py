@@ -16,12 +16,12 @@ def main() -> None:
     ap.add_argument("--canvas", type=int, default=512, help="square canvas size (data.canvas)")
     ap.add_argument("--sequences", nargs="*", default=["t2"],
                     help="reference sequences to process: t2 (-> --out) and/or t2_SPACE (-> <out>_t2_SPACE)")
-    ap.add_argument("--no_space_fallback", action="store_true",
-                    help="do NOT use T2-SPACE for patients without a plain T2 series (default: use it)")
+    ap.add_argument("--fallback", default="t1", choices=["t1", "t2_SPACE", "none"],
+                    help="reference series for patients without plain T2 (default t1 -> 216 patients, 150/27/39)")
     args = ap.parse_args()
     for seq in args.sequences:
         out = args.out if seq == "t2" else f"{args.out}_{seq}"
-        n = run_preprocess(args.raw, out, args.workers, args.canvas, seq, not args.no_space_fallback)
+        n = run_preprocess(args.raw, out, args.workers, args.canvas, seq, args.fallback)
         print(f"done: {n} patients ({seq}) -> {out}")
 
 

@@ -178,11 +178,12 @@ def process_patient(task: Tuple[int, Dict[str, Dict[str, str]], str, int, Dict[s
 
 
 def run_preprocess(raw_dir: str, out_dir: str, workers: int = 4, canvas: int = 512, sequence: str = "t2",
-                   space_fallback: bool = True) -> int:
-    """Pre-process every patient with a T2 series (resumable). Returns the number of patients.
+                   fallback: str = "t1") -> int:
+    """Pre-process every patient with a reference series (resumable). Returns the number of patients.
 
-    With `space_fallback` (default), a patient without a plain T2 series but with a T2-SPACE series uses the
-    T2-SPACE series as reference (SPIDER: 210 T2 + 6 T2-SPACE-only = 216 patients; 2 have neither). The
+    SPIDER has 218 patients: 210 with a T2 series, 6 with only T1, 2 with only T2-SPACE. With
+    `fallback="t1"` (default) the 6 T1-only patients use their T1 series as the reference image (no separate T1
+    channel), giving 216 patients = official 150/27/39. `fallback="t2_SPACE"` or `"none"` change that. The
     sequence actually used is stored as `ref_sequence` in the meta file.
 
     `sequence="t2_SPACE"` uses the T2-SPACE series as the reference (in place of T2) for the sequence-transfer
@@ -202,11 +203,13 @@ def run_preprocess(raw_dir: str, out_dir: str, workers: int = 4, canvas: int = 5
         files = index[pid]
         ref = sequence
         has = lambda q: q in files and {"img", "msk"} <= set(files[q])
-        if not has(ref) and sequence == "t2" and space_fallback and has("t2_SPACE"):
-            ref = "t2_SPACE"
+        if not has(ref) and sequence == "t2" and fallback in ("t1", "t2_SPACE") and has(fallback):
+            ref = fallback
         if not has(ref):
             continue
         files = dict(files, t2=files[ref])
+        if ref == "t1":
+            files.pop("t1")        # the T1 series is the reference here, not an extra channel
         row = rows.get(f"{pid}_{ref}")
         info = {"patient": pid, "series_id": f"{pid}_{ref}", "ref_sequence": ref,
                 "subset": str(row["subset"]) if row is not None and "subset" in row else "training",
@@ -215,7 +218,7 @@ def run_preprocess(raw_dir: str, out_dir: str, workers: int = 4, canvas: int = 5
                                    if row is not None and "MagneticFieldStrength" in row else float("nan"))}
         tasks.append((pid, {k: {a: str(b) for a, b in v.items()} for k, v in files.items()}, str(out), canvas, info))
     n_fb = sum(1 for t in tasks if t[4]["ref_sequence"] != sequence)
-    print(f"preprocess: {len(tasks)} patients ({n_fb} via T2-SPACE fallback), workers={workers}, canvas={canvas}", flush=True)
+    print(f"preprocess: {len(tasks)} patients ({n_fb} via {fallback} fallback), workers={workers}, canvas={canvas}", flush=True)
     if workers > 1:
         with Pool(workers) as pool:
             for line in pool.imap_unordered(process_patient, tasks):
