@@ -20,7 +20,7 @@ source "$SCRATCH/lumbar/code/slurm/env.sh"
 
 : "${NAME:?set NAME, e.g. sbatch --export=ALL,NAME=uni ...}"
 # No internet on compute nodes: T5 weights are read from the local cache filled by tools/fetch_text_model.py.
-export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HOME=data/hf_cache
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HOME=data/hf_cache TOKENIZERS_PARALLELISM=false
 nvidia-smi || true
 python3 --version
 python3 -c "import torch; print('torch', torch.__version__, 'cuda', torch.cuda.is_available())"

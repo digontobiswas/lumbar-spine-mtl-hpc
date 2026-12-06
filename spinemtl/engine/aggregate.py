@@ -93,6 +93,8 @@ def eval_bags(agg: GatedAttentionMIL, bags: List[Bag], bs: int, device: torch.de
         chunk = bags[i:i + bs]
         x, mask, lab = collate_bags(chunk, 0.0, gen, device)
         out = agg(x, mask)
+        # outputs can be bf16/fp16 (autocast or cached half-precision tokens); numpy has no bf16
+        out = {k: (v.float() if torch.is_tensor(v) and v.is_floating_point() else v) for k, v in out.items()}
         grade, _ = corn_decode(out["corn"])
         acc.add(torch.sigmoid(out["path"]).cpu().numpy(), lab["path"].cpu().numpy(), grade.cpu().numpy(),
                 lab["pfirr"].cpu().numpy(), out["level"].argmax(1).cpu().numpy(), lab["level"].cpu().numpy())

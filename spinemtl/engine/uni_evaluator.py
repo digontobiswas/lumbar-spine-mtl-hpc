@@ -217,7 +217,7 @@ def finalize(model, agg, cfg, results: List[Dict[str, object]], variant: str, gr
     rows = {"oracle": [], "e2e": []}
     reports = []
     n_missed = 0
-    pooled = lambda bag: mil_pool(agg, bag[None].to(device)).cpu()[0] if agg is not None else bag.mean(0)
+    pooled = lambda bag: mil_pool(agg, bag[None].to(device)).float().cpu()[0] if agg is not None else bag.float().mean(0)
     for r in results:
         pid = r["pid"]
         oracle = {k: torch.stack(v) for k, v in r["pred"]["oracle"].items()}

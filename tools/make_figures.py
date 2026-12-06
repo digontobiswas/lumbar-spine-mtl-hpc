@@ -231,7 +231,7 @@ def fig_mil(ckpt: str, out: Path, sets) -> None:
     fig, ax = plt.subplots(figsize=(4.5, 2.8))
     for k, embs in sorted(pred["oracle"].items()):
         with torch.no_grad():
-            a = agg(torch.stack(embs)[None].to(device))["attn"][0].cpu().numpy()
+            a = agg(torch.stack(embs)[None].to(device))["attn"][0].float().cpu().numpy()
         ax.plot(range(len(a)), a, marker="o", ms=3, label=f"disc {k}")
     ax.set_xlabel("slice index within the disc bag")
     ax.set_ylabel("MIL attention")

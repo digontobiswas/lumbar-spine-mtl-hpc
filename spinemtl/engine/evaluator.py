@@ -94,7 +94,7 @@ def aggregate_bag(agg: GatedAttentionMIL, bag: torch.Tensor, device) -> Dict[str
     """MIL prediction for one bag: pathology probabilities, Pfirrmann grade / expectation, level."""
     out = agg(bag[None].to(device))
     grade, expected = corn_decode(out["corn"])
-    return {"path": torch.sigmoid(out["path"])[0].cpu().numpy(), "grade": int(grade[0]),
+    return {"path": torch.sigmoid(out["path"].float())[0].cpu().numpy(), "grade": int(grade[0]),
             "expected": float(expected[0]), "level": int(out["level"][0].argmax())}
 
 
