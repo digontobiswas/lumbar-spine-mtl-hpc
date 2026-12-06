@@ -11,6 +11,7 @@ set -euo pipefail
 # PARAM Shakti modules: same as when the venv was created (venv base = drift_env base Python); torch bundles CUDA 12.1
 set +u
 type module >/dev/null 2>&1 || source /etc/profile.d/lmod.sh 2>/dev/null || source /etc/profile 2>/dev/null || true
+module purge                       # do not inherit modules from the submitting shell (e.g. another project)
 module load apps/python/3.10.13/modulefile
 module load compiler/cuda/12.4
 set -u
