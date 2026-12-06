@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # nnU-Net v2 baseline (Dataset501 exported by tools/nnunet_export.py): plan/preprocess, train 2d and 3d_fullres fold 0
 # with nnUNetTrainer_250epochs, predict the test cases. nnU-Net lives in its OWN venv (not in requirements.txt):
-#   export NNUNET_VENV=$SCRATCH/lumbar/venv_nnunet ; export nnUNet_raw=... nnUNet_preprocessed=... nnUNet_results=...
+#   export NNUNET_VENV=$HOME/venvs/nnunet ; export nnUNet_raw=... nnUNet_preprocessed=... nnUNet_results=...
 # Submit from $SCRATCH/lumbar:  sbatch code/slurm/30_nnunet.sbatch
 #SBATCH --job-name=lumbar-nnunet
 #SBATCH --partition=gpu

@@ -21,6 +21,10 @@ From the official guidelines (hpc.iitkgp.ac.in: User Guidelines, Best Practices,
 - Partitions: `shared` (1-36 cores, 3 days) for preprocessing; `gpu` (`--gres=gpu:1`, 3 days) for training; `medium` gives whole 40-core nodes only.
 - No spaces in file or directory names on the cluster.
 - After each finished experiment, copy `runs/<exp>/eval_*` and `best.pt` to `~/results/lumbar/` and download them to your PC.
+- GPU jobs (`10_experiment.sbatch`, `20_spineuni.sbatch`) resubmit themselves: Slurm sends `USR1` 15 min before
+  the 3-day limit, `slurm/autoresume.sh` stops training and submits the same job again, which resumes from `last.pt`
+  and skips finished stages. A crash does not resubmit. Cap: `MAX_RESUBMITS` (default 6). Look for `[autoresume]`
+  lines in the `.out` log; stop a chain with `scancel` on the newest job.
 - Check usage with `myquota` (or `lfs quota -hu $USER /home` and `lfs quota -hu $USER /scratch`).
 
 ---

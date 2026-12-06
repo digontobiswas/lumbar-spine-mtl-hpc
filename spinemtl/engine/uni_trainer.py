@@ -8,6 +8,7 @@ from typing import Dict, List, Optional, Tuple
 import numpy as np
 import pandas as pd
 import torch
+from spinemtl.utils import atomic_save
 from torch.utils.data import DataLoader, WeightedRandomSampler
 
 from ..config import Config
@@ -322,17 +323,17 @@ def train_stage(cfg: Config) -> Dict[str, object]:
             improved = stopper.update(score)
             ckpt = {"model": model.state_dict(), "config": cfg.to_dict(), "epoch": epoch + 1, "score": score, "stage": stage}
             if improved:
-                torch.save(ckpt, best_path)
+                atomic_save(ckpt, best_path)
         row["time_s"] = time.time() - t0
         history.append(row)
-        torch.save({"model": model.state_dict(), "config": cfg.to_dict(), "optim": optim.state_dict(),
+        atomic_save({"model": model.state_dict(), "config": cfg.to_dict(), "optim": optim.state_dict(),
                     "weighting": weighting.state_dict(), "scaler": scaler.state_dict(), "best": stopper.best,
                     "bad": stopper.bad, "history": history, "epoch": epoch, "stage": stage}, last_path)
         pd.DataFrame(history).to_csv(out / "history.csv", index=False)
         log.info(f"epoch {epoch + 1}/{epochs} loss={row.get('loss_total', float('nan')):.4f} "
                  f"{monitor}={row.get(monitor, float('nan')):.4f}{' *' if improved else ''} ({row['time_s']:.0f}s)")
     if not best_path.exists():
-        torch.save({"model": model.state_dict(), "config": cfg.to_dict(), "epoch": 0, "score": float("nan"),
+        atomic_save({"model": model.state_dict(), "config": cfg.to_dict(), "epoch": 0, "score": float("nan"),
                     "stage": stage}, best_path)
     (out / "DONE").write_text("done\n")
     log.info(f"finished: best {monitor}={stopper.best:.4f}")

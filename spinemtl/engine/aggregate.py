@@ -8,6 +8,7 @@ from typing import Dict, List, Tuple
 import numpy as np
 import pandas as pd
 import torch
+from spinemtl.utils import atomic_save
 from torch.utils.data import DataLoader
 
 from ..config import Config
@@ -127,8 +128,8 @@ def train_aggregator(cfg: Config) -> Dict[str, object]:
     else:
         tr_bags = extract_bags(model, cfg, "train", 1 + int(ag.aug_passes), device, amp_ctx, log)
         va_bags = extract_bags(model, cfg, "val", 1, device, amp_ctx, log)
-        torch.save(tr_bags, cache_tr)
-        torch.save(va_bags, cache_va)
+        atomic_save(tr_bags, cache_tr)
+        atomic_save(va_bags, cache_va)
     if not tr_bags or not va_bags:
         raise RuntimeError("no bags extracted (empty train or val split?)")
 
@@ -182,14 +183,14 @@ def train_aggregator(cfg: Config) -> Dict[str, object]:
                "time_s": time.time() - t0}
         history.append(row)
         if improved:
-            torch.save({"model": s3["model"], "aggregator": agg.state_dict(), "config": cfg.to_dict(),
+            atomic_save({"model": s3["model"], "aggregator": agg.state_dict(), "config": cfg.to_dict(),
                         "epoch": epoch + 1, "score": score, "stage": 4}, best_path)
-        torch.save({"aggregator": agg.state_dict(), "weighting": weighting.state_dict(), "optim": optim.state_dict(),
+        atomic_save({"aggregator": agg.state_dict(), "weighting": weighting.state_dict(), "optim": optim.state_dict(),
                     "best": stopper.best, "bad": stopper.bad, "history": history, "epoch": epoch}, last_path)
         pd.DataFrame(history).to_csv(out / "history.csv", index=False)
         log.info(f"epoch {epoch + 1}/{epochs} loss={row['loss_total']:.4f} clinical_score={score:.4f}{' *' if improved else ''}")
     if not best_path.exists():
-        torch.save({"model": s3["model"], "aggregator": agg.state_dict(), "config": cfg.to_dict(), "epoch": 0,
+        atomic_save({"model": s3["model"], "aggregator": agg.state_dict(), "config": cfg.to_dict(), "epoch": 0,
                     "score": float("nan"), "stage": 4}, best_path)
     (out / "DONE").write_text("done\n")
     log.info(f"finished: best clinical_score={stopper.best:.4f}")

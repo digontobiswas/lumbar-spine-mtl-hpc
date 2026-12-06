@@ -9,6 +9,7 @@ from typing import Dict, List, Optional
 import numpy as np
 import pandas as pd
 import torch
+from spinemtl.utils import atomic_save
 from torch.utils.data import DataLoader
 
 from ..config import Config
@@ -242,14 +243,14 @@ def train(cfg: Config) -> Dict[str, object]:
         ckpt = {"model": model.state_dict(), "config": cfg.to_dict(), "epoch": epoch + 1, "score": score,
                 "weighting": weighting.state_dict()}
         if improved:
-            torch.save(ckpt, best_path)
-        torch.save({**ckpt, "optim": optim.state_dict(), "scaler": scaler.state_dict(), "best": stopper.best,
+            atomic_save(ckpt, best_path)
+        atomic_save({**ckpt, "optim": optim.state_dict(), "scaler": scaler.state_dict(), "best": stopper.best,
                     "bad": stopper.bad, "history": history, "epoch": epoch}, last_path)
         pd.DataFrame(history).to_csv(out / "history.csv", index=False)
         log.info(f"epoch {epoch + 1}/{epochs} loss={row['loss_total']:.4f} {monitor}={score:.4f}"
                  f"{' *' if improved else ''} ({row['time_s']:.0f}s)")
     if not best_path.exists():  # e.g. zero epochs configured
-        torch.save({"model": model.state_dict(), "config": cfg.to_dict(), "epoch": 0, "score": float("nan")}, best_path)
+        atomic_save({"model": model.state_dict(), "config": cfg.to_dict(), "epoch": 0, "score": float("nan")}, best_path)
     (out / "DONE").write_text("done\n")
     log.info(f"finished: best {monitor}={stopper.best:.4f}")
     return {"best_score": stopper.best, "out_dir": str(out)}

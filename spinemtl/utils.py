@@ -82,3 +82,13 @@ def read_json(path: Path) -> Dict[str, Any]:
 def to_device(batch: Dict[str, Any], device: torch.device) -> Dict[str, Any]:
     """Move all tensors of a batch dict to `device`."""
     return {k: (v.to(device, non_blocking=True) if torch.is_tensor(v) else v) for k, v in batch.items()}
+
+
+def atomic_save(obj, path) -> None:
+    """torch.save to a temp file, then rename: a job killed mid-write never leaves a corrupt checkpoint."""
+    import os
+    import torch
+    path = str(path)
+    tmp = path + ".tmp"
+    torch.save(obj, tmp)
+    os.replace(tmp, path)

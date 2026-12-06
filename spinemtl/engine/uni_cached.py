@@ -9,6 +9,7 @@ from typing import Dict, List, Optional, Sequence
 import numpy as np
 import pandas as pd
 import torch
+from spinemtl.utils import atomic_save
 from torch.utils.data import DataLoader
 
 from ..config import Config
@@ -234,7 +235,7 @@ def train_cached(cfg: Config) -> Dict[str, object]:
     else:
         tr_bags = extract_bags(model, cfg, "train", 1 + int(cfg.aggregate.aug_passes), device, amp_ctx, log)
         va_bags = extract_bags(model, cfg, "val", 1, device, amp_ctx, log)
-        torch.save(tr_bags, cache_tr), torch.save(va_bags, cache_va)
+        atomic_save(tr_bags, cache_tr), atomic_save(va_bags, cache_va)
     if not tr_bags or not va_bags:
         raise RuntimeError("no disc bags extracted (is the detection stage trained / are there labelled discs?)")
     store, grad = SeriesStore(cfg.data.root), L.load_gradings(Path(cfg.data.root) / "radiological_gradings.csv")
@@ -255,7 +256,7 @@ def train_cached(cfg: Config) -> Dict[str, object]:
             "clinical_score": mil_score, "report_acc": rep_score}
     if agg is not None:
         ckpt["aggregator"] = agg.state_dict()
-    torch.save(ckpt, out / "best.pt")
+    atomic_save(ckpt, out / "best.pt")
     (out / "DONE").write_text("done\n")
     log.info(f"finished stage {stage}: clinical_score={mil_score:.4f} report_acc={rep_score:.4f}")
     return {"best_score": score, "out_dir": str(out)}
